@@ -277,11 +277,29 @@ MIT License. See `LICENSE` file for details.
 
 ---
 
+### Contributing
+
+**This project welcomes contributions!** 
+
+See **[CONTRIBUTING.md](./CONTRIBUTING.md)** for guidelines on:
+- How to submit improvements
+- What types of contributions are needed
+- Development setup and PR process
+
+**High-priority contributions:**
+- Bitcoin Core node integration for fee percentile data
+- UTXO liquidity metrics
+- Statistical methodology improvements
+
+**All contributors will be acknowledged and credited in any publications.**
+
+---
+
 ### Contact
 
 For questions, feedback, or collaboration:
-- Open an issue on GitHub
-- Email: your.email@example.com
+- Open an issue on GitHub: [@PeytonAllworth](https://github.com/PeytonAllworth)
+- Fork and submit pull requests: We review all contributions
 
 ---
 
