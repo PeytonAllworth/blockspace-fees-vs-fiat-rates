@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints
+
+# Data (keep structure, ignore raw/cache)
+data/raw/*
+data/cache/*
+!data/raw/.gitkeep
+!data/cache/.gitkeep
+!data/seed/*
+
+# Outputs (CSV data can be regenerated)
+out/csv/*.csv
+!out/csv/.gitkeep
+
+# Keep figures/ folder for GitHub visibility
+# (Charts are committed so visitors can see results immediately)
+
+# Report (regenerated each run)
+report.md
+
+# Logs
+*.log
+
