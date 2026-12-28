@@ -14,6 +14,8 @@ This builds on my interest in Keynesian liquidity preference and Bitcoin's long-
 
 The initial Python pipeline compared publicly available aggregate Bitcoin transaction fee data with macroeconomic time series. The initial charts were removed because aggregate fee measures alone were insufficient to support the proposed comparison.
 
+A source-definition audit identified that the original `avg_fee_usd` variable represents a daily total of fees in USD rather than a per-transaction average. This remains unresolved in the legacy code; see [CRITIQUE.md](CRITIQUE.md).
+
 No validated empirical conclusion or causal relationship is claimed. The existing code is an exploratory prototype, retained as a starting point for further investigation.
 
 ## Next research iteration
@@ -30,7 +32,8 @@ See **[FUTURE_RESEARCH.md](FUTURE_RESEARCH.md)** for the research design, data s
 - `src/`, `config.py`, `run.py` — initial data acquisition and analysis prototype.
 - [CRITIQUE.md](CRITIQUE.md) — methodological critique from the earlier iteration.
 - [FUTURE_RESEARCH.md](FUTURE_RESEARCH.md) — prioritized plan for subsequent investigation.
-- [QUICKSTART.md](QUICKSTART.md) and [STATUS.md](STATUS.md) — earlier project documentation, which may not reflect the revised research plan.
+- [QUICKSTART.md](QUICKSTART.md) and [STATUS.md](STATUS.md) — prototype instructions and project status.
+- [TODO_FOR_PEYTON.md](TODO_FOR_PEYTON.md) and [NODE_ONLY_CAPABILITIES.md](NODE_ONLY_CAPABILITIES.md) — implementation checklist and Bitcoin Core extraction notes.
 
 ## Running the initial prototype
 
