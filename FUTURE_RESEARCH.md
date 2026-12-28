@@ -12,7 +12,7 @@ This research builds on my interest in Keynesian liquidity preference, but the a
 - **H2:** Any relationship varies across market regimes and is sensitive to Bitcoin-specific activity and congestion.
 - **H3:** Fee revenue relative to subsidy is useful for studying the composition of miner revenue independently of any macroeconomic relationship.
 
-Before reusing the legacy data pipeline, resolve the fee-series label mismatch described in [CRITIQUE.md](CRITIQUE.md).
+The initial fee-series label mismatch has been corrected in the public-data baseline. That baseline now analyzes BTC-denominated weekly fee revenue and rate changes, with simple conditional associations. It remains distinct from the proposed block-level fee-rate study.
 
 Begin with a narrow historical sample and expand only after the extraction and validation process works. Null results are valid results.
 
@@ -27,7 +27,7 @@ Begin with a narrow historical sample and expand only after the extraction and v
 - Calculate fee share of block revenue as fees / (fees + subsidy). If also reporting the fee-to-subsidy ratio, label it separately.
 - Validate a small sample against independent block explorers and known protocol events. Record missing data rather than treating it as zero.
 
-**Deliverable:** an extraction script, a validated sample CSV, a data dictionary, and basic tests. Do not publish real node credentials.
+**Deliverable:** a validated sample CSV, data dictionary and tests. The extraction script (`extract_blocks.py`) and mocked RPC tests are implemented; a real sample and independent validation remain outstanding. Do not publish real node credentials.
 
 Reference: [Bitcoin Core RPC documentation: getblockstats](https://bitcoincore.org/en/doc/30.0.0/rpc/blockchain/getblockstats/).
 

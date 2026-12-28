@@ -4,9 +4,9 @@ This is an assessment of limitations and proposed corrections, not a report of v
 
 ## 1. Source definitions and units
 
-A concrete problem in the initial implementation: `config.py` assigns the Blockchain.info `transaction-fees-usd` endpoint to `avg_fee_usd`, and `src/data/bitcoin.py` uses that label for the returned observations. The provider describes this series as a daily **total** of transaction fees, converted to USD, not an average per transaction. See its [chart methodology](https://www.blockchain.com/explorer/charts/transaction-fees-usd).
+A concrete problem in the initial implementation: `config.py` assigned the Blockchain.info `transaction-fees-usd` endpoint to `avg_fee_usd`, and `src/data/bitcoin.py` used that label for the returned observations. The provider describes this series as a daily **total** of transaction fees, converted to USD, not an average per transaction. See its [chart methodology](https://www.blockchain.com/explorer/charts/transaction-fees-usd).
 
-This must be corrected before using the series. A daily fee total, average fee per transaction and fee rate in sat/vB are different measures. A USD series also incorporates movements in the BTC/USD exchange rate. Even a correctly defined daily average would not measure the price per unit of blockspace or the distribution of inclusion bids.
+The revised baseline replaces that legacy series with daily total fees in BTC and a separately labeled implied USD total. It no longer uses the average-fee variable. Live provider responses must still be validated before drawing conclusions. A daily fee total, average fee per transaction and fee rate in sat/vB are different measures. A USD series also incorporates movements in the BTC/USD exchange rate. Even a correctly defined daily average would not measure the price per unit of blockspace or the distribution of inclusion bids.
 
 The source definitions, observation frequency, timestamp alignment, revisions and data provenance should be verified. Cache availability does not establish data validity.
 
@@ -18,7 +18,7 @@ The baseline question is whether BTC-native transaction fee rates and blockspace
 
 ## 3. Time-series limitations
 
-Rolling correlations, lag scans, and differences between standardized series are descriptive. Nonstationarity, common shocks, autocorrelation, structural breaks, the choice of window and multiple comparisons can create misleading patterns. None of these concerns proves that a particular observed correlation is spurious; that requires empirical investigation.
+The original rolling correlations, lag scans, and standardized-series difference were descriptive. The revised pipeline removes the divergence index, compares weekly changes, and reports conditional associations with BTC returns and lagged fee changes using HAC standard errors. These are modest safeguards, not causal identification. Nonstationarity, common shocks, autocorrelation, structural breaks, the choice of window and multiple comparisons can create misleading patterns. None of these concerns proves that a particular observed correlation is spurious; that requires empirical investigation.
 
 Separate levels from changes, define a small baseline specification, justify controls, and report sensitivity and uncertainty. Timestamp conventions matter because Bitcoin observations are continuous while monetary reference rates follow business-day calendars.
 
@@ -38,6 +38,6 @@ Fee revenue is relevant to the security budget, but cannot independently establi
 
 ## 5. Revised direction
 
-Use a small Bitcoin Core-derived dataset, document every metric, and validate it before scaling. Revisit the macroeconomic hypothesis only after the measurements are reliable. See [FUTURE_RESEARCH.md](FUTURE_RESEARCH.md) for the proposed milestones and completion criteria.
+The new Bitcoin Core sample extractor is available, but has only been tested with mocked RPC responses so far. Use a small real dataset, document every metric, and validate it before scaling. Revisit the macroeconomic hypothesis only after the measurements are reliable. See [FUTURE_RESEARCH.md](FUTURE_RESEARCH.md) for the proposed milestones and completion criteria.
 
 The earlier research notes and original implementation remain accessible through Git history. The present document supersedes the earlier methodological critique.

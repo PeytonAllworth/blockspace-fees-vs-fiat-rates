@@ -1,24 +1,20 @@
 # Project status
 
-**Exploratory prototype; methodological revision underway.** No empirical findings have been validated.
+**Exploratory prototype, not validated empirical research.**
 
-## Retained work
+## Implemented
 
-- Python pipeline for fetching and combining Bitcoin and macroeconomic time series.
-- Initial feature engineering, rolling and lagged correlations, and visualization code.
-- Research question, methodological critique, and prioritized follow-up design.
+- Corrected the legacy fee definition: the public-data baseline uses BTC-denominated total transaction fee revenue, not average fees or sat/vB.
+- Replaced the unqualified level correlations and standardized divergence index with calendar-aligned weekly changes, explicit sample counts, rolling and lagged correlations, and sensitivity regressions with BTC returns and lagged fee changes.
+- Replaced predetermined report conclusions with computed descriptive statistics, conditional coefficients, HAC standard errors and limitations.
+- Added a Bitcoin Core block-sample extractor with explicit base-unit handling, chain continuity checks and atomic CSV output.
+- Added offline tests for source parsing, missing observations, lag direction, conditional regressions, mocked RPC responses, and the complete local reporting workflow.
 
-The original charts were withdrawn because the data and methods did not adequately support the proposed interpretation. The underlying code is retained as a learning and research starting point.
+## Still needed
 
-## Known limitations
+- Run the revised pipeline against its live public API endpoints and check source coverage, timestamps and units.
+- Run the extractor against a synced mainnet node and compare a sample with an independent explorer.
+- Define and validate a complete historical block dataset with a fee-rate statistic at the intended aggregation frequency.
+- Test robustness, the role of Bitcoin-specific confounders, and assumptions about monetary transmission.
 
-- The legacy fee series uses a total-transaction-fees endpoint under an average-fee label. See [CRITIQUE.md](CRITIQUE.md).
-- Confirmed Bitcoin fee rates and block utilization have not yet been integrated into the prototype.
-- Data definitions, source coverage, cache freshness and time-series assumptions require validation.
-- Correlation alone cannot establish a monetary transmission mechanism.
-
-## Next milestone
-
-Build and validate a small Bitcoin Core-derived block dataset before expanding the analysis. See [FUTURE_RESEARCH.md](FUTURE_RESEARCH.md) and [TODO_FOR_PEYTON.md](TODO_FOR_PEYTON.md).
-
-The documentation revision does not establish that the pipeline runs successfully, that its data is valid, or that the project is ready for publication.
+Offline tests verify implementation behavior using synthetic fixtures; they do not establish empirical findings. No causal claim or publication-ready result is made.

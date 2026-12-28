@@ -1,6 +1,14 @@
 # Block-level data from Bitcoin Core
 
-A synced Bitcoin Core node with the relevant historical block and undo data can provide the initial fee-market dataset. This note describes a proposed extraction approach; it is not a completed or tested pipeline.
+A synced Bitcoin Core node with the relevant historical block and undo data can provide the initial fee-market dataset. A separate extraction script is implemented and tested with mocked RPC responses, but has not been run against a live node as part of the revision.
+
+## Run the sample extractor
+
+```bash
+python extract_blocks.py --start-height 840000 --end-height 840010
+```
+
+The default CSV contains a consecutive sample, not full calendar days. The script validates block continuity and writes atomically, so a failed extraction does not publish a partial file. It requires a synced mainnet node with the necessary historical data; mocked tests do not verify live RPC compatibility.
 
 ## A minimal RPC example
 

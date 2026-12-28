@@ -1,102 +1,42 @@
-"""Bitcoin blockspace fee and price data ingestion."""
+"""Daily on-chain fee revenue and BTC/USD price; not transaction fee rates."""
 
 import json
-import logging
-from datetime import datetime
-from typing import Dict
+from datetime import datetime, timezone
+from pathlib import Path
+import numpy as np
 import pandas as pd
-
 from config import BITCOIN_SOURCES
 from ..utils.fetch import fetch_with_fallback
 
-logger = logging.getLogger(__name__)
+
+def parse_chart(path: Path, column: str) -> pd.DataFrame:
+    payload = json.loads(path.read_text())
+    if not isinstance(payload.get("values"), list) or not payload["values"]:
+        raise ValueError(f"Missing observations for {column}")
+    if payload.get("sampled") is True:
+        raise ValueError(f"Provider returned sampled data for {column}")
+    df = pd.DataFrame(payload["values"])
+    timestamp = pd.to_datetime(df["x"], unit="s", utc=True, errors="raise")
+    dates = timestamp.dt.normalize()
+    if dates.duplicated().any():
+        raise ValueError(f"Duplicate UTC dates for {column}; expected daily observations")
+    values = pd.to_numeric(df["y"], errors="coerce")
+    invalid = values.notna() & (~np.isfinite(values) | (values < 0))
+    if invalid.any() or (column == "btc_price_usd" and (values == 0).any()):
+        raise ValueError(f"Invalid values for {column}")
+    result = pd.DataFrame({column: values.to_numpy()}, index=pd.DatetimeIndex(dates, name="date"))
+    # Today's observation may represent an incomplete UTC day.
+    result = result.loc[result.index < pd.Timestamp.now(tz="UTC").normalize()].sort_index()
+    if not result[column].notna().any():
+        raise ValueError(f"No completed observations for {column}")
+    return result
 
 
-def fetch_bitcoin_data() -> tuple[pd.DataFrame, Dict[str, str]]:
-    """
-    Fetch Bitcoin fee and price data from live APIs with cache fallback.
-    
-    Returns:
-        Tuple of (dataframe, provenance_dict)
-        DataFrame has columns: date (index), avg_fee_usd, btc_price_usd
-        provenance_dict maps data source to "live"/"cache"
-    """
-    logger.info("\n" + "="*60)
-    logger.info("FETCHING BITCOIN DATA")
-    logger.info("="*60)
-    
-    provenance = {}
-    
-    # Fetch average transaction fee in USD from Blockchain.info API
-    try:
-        url = BITCOIN_SOURCES['avg_fee_usd']
-        path, prov = fetch_with_fallback(
-            url,
-            f"blockchain_avg_fee_usd_{datetime.now().strftime('%Y%m%d')}.json",
-            "blockchain_avg_fee_usd.json"
-        )
-        provenance['avg_fee_usd'] = prov
-        
-        with open(path, 'r') as f:
-            data = json.load(f)
-        
-        records = []
-        for point in data.get('values', []):
-            if point and point.get('y') is not None:
-                records.append({
-                    'date': pd.to_datetime(point['x'], unit='s', utc=True),
-                    'avg_fee_usd': float(point['y'])
-                })
-        
-        if not records:
-            raise ValueError("API returned empty data")
-        
-        fee_df = pd.DataFrame(records)
-        fee_df['date'] = pd.to_datetime(fee_df['date'], utc=True)
-        fee_df = fee_df.set_index('date').sort_index()
-        
-        logger.info(f"✓ Fee data: {len(fee_df)} records ({prov})")
-    except Exception as e:
-        logger.error(f"Failed to fetch fee data: {e}")
-        raise RuntimeError(f"Unable to fetch Bitcoin fee data from API: {e}")
-    
-    # Fetch BTC price from Blockchain.info API
-    try:
-        url = BITCOIN_SOURCES['btc_price']
-        path, prov = fetch_with_fallback(
-            url,
-            f"blockchain_market_price_{datetime.now().strftime('%Y%m%d')}.json",
-            "blockchain_market_price.json"
-        )
-        provenance['btc_price'] = prov
-        
-        with open(path, 'r') as f:
-            data = json.load(f)
-        
-        records = []
-        for point in data.get('values', []):
-            if point and point.get('y') is not None:
-                records.append({
-                    'date': pd.to_datetime(point['x'], unit='s', utc=True),
-                    'btc_price_usd': float(point['y'])
-                })
-        
-        if not records:
-            raise ValueError("API returned empty data")
-        
-        price_df = pd.DataFrame(records)
-        price_df['date'] = pd.to_datetime(price_df['date'], utc=True)
-        price_df = price_df.set_index('date').sort_index()
-        
-        logger.info(f"✓ Price data: {len(price_df)} records ({prov})")
-    except Exception as e:
-        logger.error(f"Failed to fetch price data: {e}")
-        raise RuntimeError(f"Unable to fetch Bitcoin price data from API: {e}")
-    
-    # Merge
-    merged = fee_df.join(price_df, how='outer')
-    
-    logger.info(f"\n✓ Bitcoin data: {len(merged)} days from {merged.index.min().date()} to {merged.index.max().date()}")
-    
-    return merged, provenance
-
+def fetch_bitcoin_data() -> tuple[pd.DataFrame, dict[str, str]]:
+    provenance, frames = {}, []
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+    for column, url in BITCOIN_SOURCES.items():
+        path, status = fetch_with_fallback(url, f"{column}_{stamp}.json", f"{column}.json")
+        frames.append(parse_chart(path, column))
+        provenance[column] = status
+    return frames[0].join(frames[1], how="outer"), provenance

@@ -33,8 +33,6 @@ data/cache/*
 out/csv/*.csv
 !out/csv/.gitkeep
 
-# Keep figures/ folder for GitHub visibility
-# (Charts are committed so visitors can see results immediately)
 
 # Report (regenerated each run)
 report.md
@@ -42,3 +40,7 @@ report.md
 # Logs
 *.log
 
+
+# Research outputs are local and must be validated before publication
+data/processed/
+figures/

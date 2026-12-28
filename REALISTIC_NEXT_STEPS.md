@@ -4,8 +4,8 @@ This is an exploratory research project. The immediate priority is a small, inde
 
 ## Start with a narrow sample
 
-- Inspect the existing fee series and its source definitions. See [CRITIQUE.md](CRITIQUE.md).
-- Identify a small consecutive range of confirmed blocks and retrieve their statistics using Bitcoin Core.
+- Run and validate the corrected BTC-denominated fee revenue baseline, then inspect source definitions. See [CRITIQUE.md](CRITIQUE.md).
+- Identify a small consecutive range of confirmed blocks and retrieve their statistics with `extract_blocks.py` using Bitcoin Core.
 - Compare fee rates, fees, weights and subsidy against a second source.
 - Document missing values and the distinction between daily totals, average fees, and fee rates.
 

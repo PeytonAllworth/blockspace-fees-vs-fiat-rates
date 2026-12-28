@@ -1,10 +1,6 @@
-# Running the legacy prototype
+# Quick start
 
-The original pipeline is retained for exploration. Its external dependencies and outputs have not been revalidated. Review [CRITIQUE.md](CRITIQUE.md) before interpreting any results.
-
-## Setup
-
-Clone the repository and use Python 3.11 or later:
+The public-data baseline is an exploratory study of total fee revenue in BTC, not transaction fee rates.
 
 ```bash
 git clone https://github.com/PeytonAllworth/blockspace-fees-vs-fiat-rates.git
@@ -12,17 +8,31 @@ cd blockspace-fees-vs-fiat-rates
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 python run.py
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate` using the appropriate shell.
+On Windows, activate the environment using the appropriate shell command for `.venv`.
 
-## Data and outputs
+Live inputs are required on the first run; subsequently, real cached observations can be used if an endpoint fails. Stale cache is explicitly marked. Synthetic data is restricted to offline tests and is not used by the real pipeline.
 
-The existing code requests public Bitcoin and macroeconomic data. It attempts a live fetch first, falls back to cached data if available (including stale cache with a warning), and fails if neither is available. The current fetch implementation does not fall back to synthetic seed data.
+## Outputs
 
-The pipeline attempts to save processed data, charts and a report, subject to successful execution and the configuration in `config.py`. Inspect logs and source provenance. In particular, the legacy fee series is mislabeled; do not treat generated charts as research findings.
+- `data/processed/merged_daily.csv`: original calendar-aligned daily observations.
+- `data/processed/weekly_panel.csv`: weekly totals (BTC), implied USD totals, official rates and changes.
+- `out/csv/weekly_rolling_*w.csv`: rolling correlations of weekly changes.
+- `out/csv/weekly_lag_correlations.csv`: exploratory signed lag correlations and sample counts.
+- `out/csv/conditional_associations.csv`: unadjusted and conditional coefficients with four-lag HAC standard errors.
+- `figures/` and `report.md`: local exploratory charts and report.
 
-## Revised research workflow
+No missing fee days or monetary observations are forward-filled. Weeks with fewer than seven fee observations are excluded from fee totals. A week-ending reference rate uses the last reported observation with at least three observations in that week. Week-to-week changes preserve the calendar.
 
-The next iteration starts with a separate, small validated block-level extraction rather than relying on the historical prototype. See [FUTURE_RESEARCH.md](FUTURE_RESEARCH.md) and [TODO_FOR_PEYTON.md](TODO_FOR_PEYTON.md).
+## Bitcoin Core sample (optional)
+
+```bash
+python extract_blocks.py --start-height 840000 --end-height 840010
+```
+
+This requires a synced mainnet node and Bitcoin Core CLI access to the relevant blocks and undo data. If necessary, use `--datadir` to select the local data directory. The dedicated block output is not yet integrated into the public-data baseline.
+
+See [CRITIQUE.md](CRITIQUE.md) for limitations and [FUTURE_RESEARCH.md](FUTURE_RESEARCH.md) for planned validation.
