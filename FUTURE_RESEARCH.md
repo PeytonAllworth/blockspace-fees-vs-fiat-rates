@@ -12,6 +12,8 @@ This research builds on my interest in Keynesian liquidity preference, but the a
 - **H2:** Any relationship varies across market regimes and is sensitive to Bitcoin-specific activity and congestion.
 - **H3:** Fee revenue relative to subsidy is useful for studying the composition of miner revenue independently of any macroeconomic relationship.
 
+Before reusing the legacy data pipeline, resolve the fee-series label mismatch described in [CRITIQUE.md](CRITIQUE.md).
+
 Begin with a narrow historical sample and expand only after the extraction and validation process works. Null results are valid results.
 
 ## 2. Build a minimal Bitcoin-native dataset
@@ -20,7 +22,7 @@ Begin with a narrow historical sample and expand only after the extraction and v
 
 - Use `getblockstats` to extract the metrics supported by the installed Bitcoin Core version.
 - Start with block height, timestamp, transaction count, fee-rate percentiles, total fees, subsidy and block weight.
-- Keep fees and subsidy in satoshis; keep fee rates in sat/vB. Define the block utilization denominator explicitly.
+- Keep fees and subsidy in satoshis; keep fee rates in sat/vB. Use full block weight from `getblock` for utilization; `getblockstats.total_weight` excludes coinbase. Define the denominator explicitly.
 - Organize the data into a reproducible daily UTC panel. Document aggregation and weighting: aggregating per-block percentiles is not the same as computing a percentile across all transactions in a day.
 - Calculate fee share of block revenue as fees / (fees + subsidy). If also reporting the fee-to-subsidy ratio, label it separately.
 - Validate a small sample against independent block explorers and known protocol events. Record missing data rather than treating it as zero.
@@ -82,4 +84,4 @@ These are milestones, not fixed deadlines. The priority is a credible, reproduci
 - Conclusions are proportionate to the data and the identification strategy.
 - The code and supporting analysis can be independently reviewed.
 
-Older documents in this repository describe the initial project and brainstorming. This file is the prioritized plan for the next research iteration.
+This file is the prioritized plan for the next research iteration; the implementation checklist is in [TODO_FOR_PEYTON.md](TODO_FOR_PEYTON.md).
